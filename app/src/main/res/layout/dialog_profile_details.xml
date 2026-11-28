@@ -1,51 +1,120 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_profile_details"
-    android:gravity="center_horizontal"
-    android:orientation="vertical"
-    android:padding="24dp">
+    android:scrollbars="none">
 
-    <com.google.android.material.imageview.ShapeableImageView
-        android:id="@+id/iv_profile_detail_avatar"
-        android:layout_width="96dp"
-        android:layout_height="96dp"
-        android:background="@drawable/bg_logo_circle"
-        android:contentDescription="@string/profile_picture_description"
-        android:scaleType="centerCrop"
-        android:src="@drawable/ic_person_outline"
-        app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Circle"
-        app:tint="@color/brand_blue" />
-
-    <TextView
-        android:id="@+id/tv_profile_detail_name"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:gravity="center"
-        android:textColor="@color/white"
-        android:textSize="20sp"
-        android:textStyle="bold" />
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="24dp">
 
-    <TextView
-        android:id="@+id/tv_profile_detail_email"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:gravity="center"
-        android:fontFamily="sans-serif-medium"
-        android:textColor="@color/white"
-        android:textSize="15sp" />
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
-    <TextView
-        android:id="@+id/tv_profile_detail_role"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center"
-        android:textColor="@color/white"
-        android:textSize="15sp" />
+            <View
+                android:layout_width="37dp"
+                android:layout_height="4dp"
+                android:layout_gravity="top|center_horizontal"
+                android:background="@drawable/bg_profile_sheet_handle"
+                android:importantForAccessibility="no" />
 
-</LinearLayout>
+            <ImageButton
+                android:id="@+id/btn_profile_details_close"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="top|end"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/profile_details_close"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_close"
+                app:tint="@color/product_detail_muted" />
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/iv_profile_detail_avatar"
+                android:layout_width="86dp"
+                android:layout_height="86dp"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_marginTop="29dp"
+                android:background="@drawable/bg_profile_avatar"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_person_outline"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Circle"
+                app:strokeColor="@color/login_blue"
+                app:strokeWidth="2dp"
+                app:tint="@color/product_detail_accent" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tv_profile_detail_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="13dp"
+            android:accessibilityHeading="true"
+            android:fontFamily="sans-serif-black"
+            android:gravity="center"
+            android:textColor="@color/product_detail_ink"
+            android:textSize="26sp" />
+
+        <TextView
+            android:id="@+id/tv_profile_detail_email"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_profile_sheet_email"
+            android:drawablePadding="7dp"
+            android:drawableStart="@drawable/ic_login_email"
+            android:gravity="center"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="5dp"
+            android:textColor="@color/product_detail_ink"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tv_profile_detail_role"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_product_detail_spec_icon"
+            android:drawablePadding="6dp"
+            android:drawableStart="@drawable/ic_dashboard_legend_dot"
+            android:drawableTint="@color/register_valid"
+            android:gravity="center"
+            android:paddingHorizontal="11dp"
+            android:paddingVertical="5dp"
+            android:textColor="@color/product_detail_accent"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_profile_details_cancel"
+            style="@style/Widget.TechnoCat.LoginButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="26dp"
+            android:text="@string/btn_cancel"
+            android:textColor="@android:color/white"
+            app:backgroundTint="@color/login_blue" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_profile_details_logout"
+            style="@style/Widget.TechnoCat.LoginButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/menu_logout"
+            android:textColor="@android:color/white"
+            app:backgroundTint="@color/profile_sheet_logout"
+            app:icon="@drawable/ic_logout"
+            app:iconTint="@android:color/white" />
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

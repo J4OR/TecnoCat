@@ -39,8 +39,9 @@ public class MainActivity13 extends AppCompatActivity {
     private DatabaseReference productoRef;
 
     private ImageView ivProductImage;
-    private EditText etNombre, etPrecio, etDescripcion;
+    private EditText etNombre, etPrecio;
     private TextView tvSelectedCategory;
+    private ProductSpecifications specifications;
     private SwitchCompat switchProductActive;
 
     private Bitmap imageBitmapSelected = null;
@@ -84,8 +85,8 @@ public class MainActivity13 extends AppCompatActivity {
         ivProductImage = findViewById(R.id.iv_product_image);
         etNombre = findViewById(R.id.et_product_name);
         etPrecio = findViewById(R.id.et_product_price);
-        etDescripcion = findViewById(R.id.et_product_desc);
         tvSelectedCategory = findViewById(R.id.tv_selected_category);
+        specifications = new ProductSpecifications(findViewById(R.id.ll_specifications));
         switchProductActive = findViewById(R.id.switch_product_active);
 
         TextView btnChangeImage = findViewById(R.id.btn_change_image);
@@ -147,10 +148,13 @@ public class MainActivity13 extends AppCompatActivity {
                     return;
                 }
 
+                specifications.load(snapshot, snapshot.child("categoria").getValue(String.class));
                 String nombre = snapshot.child("nombre").getValue(String.class);
                 String categoria = snapshot.child("categoria").getValue(String.class);
                 Object precioObj = snapshot.child("precio").getValue();
-                String descripcion = snapshot.child("descripcion").getValue(String.class);
+                Object stock = snapshot.child("stock").getValue();
+                EditText stockField = findViewById(R.id.et_product_stock);
+                stockField.setText(stock == null ? "" : stock.toString());
                 String imagenUri = snapshot.child("imagenUri").getValue(String.class);
                 String imagenBase64 = snapshot.child("imagenBase64").getValue(String.class);
                 Boolean activo = snapshot.child("activo").getValue(Boolean.class);
@@ -168,9 +172,6 @@ public class MainActivity13 extends AppCompatActivity {
                     etPrecio.setText(precioObj.toString());
                 }
 
-                if (etDescripcion != null && descripcion != null) {
-                    etDescripcion.setText(descripcion);
-                }
                 if (switchProductActive != null) {
                     switchProductActive.setChecked(activo == null || activo);
                 }
@@ -208,6 +209,7 @@ public class MainActivity13 extends AppCompatActivity {
         builder.setItems(categorias, (dialog, which) -> {
             if (tvSelectedCategory != null) {
                 tvSelectedCategory.setText(categorias[which]);
+                specifications.setCategory(categorias[which]);
                 tvSelectedCategory.setTextColor(ContextCompat.getColor(this, R.color.text_black));
             }
         });
@@ -218,7 +220,6 @@ public class MainActivity13 extends AppCompatActivity {
         String nombre = etNombre != null ? etNombre.getText().toString().trim() : "";
         String categoria = tvSelectedCategory != null ? tvSelectedCategory.getText().toString().trim() : "";
         String precioStr = etPrecio != null ? etPrecio.getText().toString().trim() : "";
-        String descripcion = etDescripcion != null ? etDescripcion.getText().toString().trim() : "";
 
         if (nombre.isEmpty()) {
             if (etNombre != null) {
@@ -253,19 +254,25 @@ public class MainActivity13 extends AppCompatActivity {
             return;
         }
 
-        if (descripcion.isEmpty()) {
-            if (etDescripcion != null) {
-                etDescripcion.setError(getString(R.string.err_enter_product_desc));
-                etDescripcion.requestFocus();
-            }
+        if (!specifications.validate()) return;
+        EditText stockField = findViewById(R.id.et_product_stock);
+        Long stock;
+        try {
+            stock = ProductStock.parse(stockField.getText().toString());
+        } catch (NumberFormatException error) {
+            stockField.setError(getString(R.string.catalog_stock_invalid));
+            stockField.requestFocus();
             return;
         }
+
 
         Map<String, Object> updateMap = new HashMap<>();
         updateMap.put("nombre", nombre);
         updateMap.put("categoria", categoria);
         updateMap.put("precio", precio);
-        updateMap.put("descripcion", descripcion);
+        updateMap.put("stock", stock);
+        updateMap.put("descripcion", null);
+        updateMap.put("caracteristicas", specifications.values());
         updateMap.put("activo", switchProductActive == null || switchProductActive.isChecked());
 
         if (imageChanged) {

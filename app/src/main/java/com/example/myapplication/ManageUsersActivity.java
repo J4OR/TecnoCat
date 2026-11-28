@@ -27,6 +27,7 @@ import com.google.firebase.database.ValueEventListener;
 public class ManageUsersActivity extends AppCompatActivity {
 
     private LinearLayout llUsersContainer;
+    private TextView listStatus;
     private DatabaseReference usuariosRef;
 
     @Override
@@ -38,6 +39,7 @@ public class ManageUsersActivity extends AppCompatActivity {
         verificarAccesoAdmin();
 
         llUsersContainer = findViewById(R.id.ll_users_container);
+        listStatus = findViewById(R.id.tv_admin_list_status);
         usuariosRef = FirebaseDatabase.getInstance().getReference("usuarios");
 
         ImageView ivBack = findViewById(R.id.iv_back);
@@ -110,6 +112,7 @@ public class ManageUsersActivity extends AppCompatActivity {
                 llUsersContainer.removeAllViews();
 
                 if (!snapshot.exists() || !snapshot.hasChildren()) {
+                    listStatus.setText(R.string.admin_users_empty);
                     return;
                 }
 
@@ -124,6 +127,7 @@ public class ManageUsersActivity extends AppCompatActivity {
 
                     TextView tvName = itemView.findViewById(R.id.tv_user_name);
                     TextView tvEmail = itemView.findViewById(R.id.tv_user_email);
+                    TextView tvRole = itemView.findViewById(R.id.tv_admin_user_role);
                     ImageView ivEdit = itemView.findViewById(R.id.iv_edit);
                     ImageView ivDelete = itemView.findViewById(R.id.iv_delete);
 
@@ -134,6 +138,10 @@ public class ManageUsersActivity extends AppCompatActivity {
                     if (tvEmail != null) {
                         tvEmail.setText(correo != null && !correo.isEmpty() ? correo : getString(R.string.label_no_email));
                     }
+                    String role = userSnap.child("rol").getValue(String.class);
+                    boolean admin = "admin".equalsIgnoreCase(role) || "administrador".equalsIgnoreCase(role)
+                            || "admin@technocat.com".equalsIgnoreCase(correo);
+                    tvRole.setText(admin ? R.string.role_admin : R.string.role_customer);
 
                     final String finalUserId = userId;
                     if (ivEdit != null && finalUserId != null) {
@@ -150,10 +158,13 @@ public class ManageUsersActivity extends AppCompatActivity {
 
                     llUsersContainer.addView(itemView);
                 }
+                int count = llUsersContainer.getChildCount();
+                listStatus.setText(getResources().getQuantityString(R.plurals.admin_users_count, count, count));
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
+                listStatus.setText(R.string.admin_users_error);
                 Toast.makeText(ManageUsersActivity.this, "Error al cargar usuarios: " + error.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });

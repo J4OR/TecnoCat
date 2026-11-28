@@ -1,6 +1,7 @@
 package com.example.myapplication;
 
 import android.content.Intent;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Bundle;
@@ -13,6 +14,7 @@ import android.widget.TextView;
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -20,11 +22,16 @@ import androidx.core.view.WindowInsetsCompat;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.ValueEventListener;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class MainActivity4 extends AppCompatActivity {
 
@@ -39,6 +46,11 @@ public class MainActivity4 extends AppCompatActivity {
             R.drawable.banner_alto_rendimiento
     };
     private ImageView bannerImageView;
+    private LinearLayout bannerDots;
+    private LinearLayout featuredContainer;
+    private final Set<String> favoriteIds = new HashSet<>();
+    private DatabaseReference favoritesRef;
+    private ValueEventListener favoritesListener;
     private int currentBannerIndex;
     private final Runnable bannerSlideTask = new Runnable() {
         @Override
@@ -56,6 +68,7 @@ public class MainActivity4 extends AppCompatActivity {
                         if (bannerImageView == null) return;
                         currentBannerIndex = nextIndex;
                         bannerImageView.setImageResource(bannerImages[currentBannerIndex]);
+                        updateBannerDots();
                         bannerImageView.setTranslationX(slideDistance);
                         bannerImageView.animate()
                                 .alpha(1f)
@@ -76,6 +89,17 @@ public class MainActivity4 extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.menu);
         bannerImageView = findViewById(R.id.iv_banner_img);
+        bannerDots = findViewById(R.id.home_banner_dots);
+        featuredContainer = findViewById(R.id.ll_featured_products);
+        HorizontalScrollView featuredScroll = findViewById(R.id.hs_featured_products);
+        featuredScroll.addOnLayoutChangeListener((view, left, top, right, bottom,
+                                                  oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (right - left != oldRight - oldLeft) sizeFeaturedCards();
+        });
+        updateBannerDots();
+        findViewById(R.id.btn_home_search).setOnClickListener(v -> openCatalog(true));
+        findViewById(R.id.tv_home_all_categories).setOnClickListener(v -> openCatalog(false));
+        findViewById(R.id.tv_home_all_featured).setOnClickListener(v -> openCatalog(false));
 
         // Clic en categoría Celulares
         View clCatCelulares = findViewById(R.id.cl_cat_celulares);
@@ -112,7 +136,6 @@ public class MainActivity4 extends AppCompatActivity {
     private void cargarProductosDestacados() {
         TextView featuredState = findViewById(R.id.tv_featured_state);
         HorizontalScrollView featuredScroll = findViewById(R.id.hs_featured_products);
-        LinearLayout featuredContainer = findViewById(R.id.ll_featured_products);
         if (featuredState == null || featuredScroll == null || featuredContainer == null) return;
 
         FirebaseDatabase.getInstance().getReference("productos")
@@ -142,6 +165,7 @@ public class MainActivity4 extends AppCompatActivity {
 
                         featuredState.setVisibility(View.GONE);
                         featuredScroll.setVisibility(View.VISIBLE);
+                        featuredScroll.post(MainActivity4.this::sizeFeaturedCards);
                     }
 
                     @Override
@@ -154,34 +178,88 @@ public class MainActivity4 extends AppCompatActivity {
     }
 
     private void agregarProductoDestacado(DataSnapshot product, LinearLayout container) {
-        String productId = product.child("id").getValue(String.class);
-        if (productId == null || productId.isEmpty()) productId = product.getKey();
-        if (productId == null || productId.isEmpty()) return;
+        if (ProductShowcaseCard.id(product) == null) return;
+        View card = getLayoutInflater().inflate(R.layout.item_catalog_product, container, false);
+        ProductShowcaseCard.bind(this, card, product, favoriteIds);
+        View image = card.findViewById(R.id.cv_img);
+        image.getLayoutParams().height = dp(143);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(155), -2);
+        if (container.getChildCount() > 0) params.setMarginStart(dp(8));
+        container.addView(card, params);
+    }
 
-        String name = product.child("nombre").getValue(String.class);
-        if (name == null || name.trim().isEmpty()) name = getString(R.string.placeholder_product);
-        Object rawPrice = product.child("precio").getValue();
-        String price = rawPrice == null
-                ? getString(R.string.price_zero)
-                : getString(R.string.price_amount_format, PriceUtils.format(rawPrice));
+    private void openCatalog(boolean search) {
+        Intent intent = new Intent(this, MainActivity5.class);
+        intent.putExtra("FOCUS_CATALOG_SEARCH", search);
+        startActivity(intent);
+    }
 
-        View productCard = getLayoutInflater().inflate(R.layout.item_featured_product, container, false);
-        TextView nameView = productCard.findViewById(R.id.tv_featured_product_name);
-        TextView priceView = productCard.findViewById(R.id.tv_featured_product_price);
-        ImageView imageView = productCard.findViewById(R.id.iv_featured_product);
-        nameView.setText(name);
-        priceView.setText(price);
-        ImageUtils.cargarImagen(this, imageView,
-                product.child("imagenUri").getValue(String.class),
-                product.child("imagenBase64").getValue(String.class));
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
 
-        String selectedProductId = productId;
-        productCard.setOnClickListener(view -> {
-            Intent detailIntent = new Intent(MainActivity4.this, MainActivity6.class);
-            detailIntent.putExtra("PRODUCT_ID", selectedProductId);
-            startActivity(detailIntent);
+    private void sizeFeaturedCards() {
+        int width = findViewById(R.id.hs_featured_products).getWidth();
+        if (width <= dp(8)) return;
+        int cardWidth = (width - dp(8)) / 2;
+        for (int i = 0; i < featuredContainer.getChildCount(); i++) {
+            View card = featuredContainer.getChildAt(i);
+            if (card.getLayoutParams().width != cardWidth) {
+                card.getLayoutParams().width = cardWidth;
+                card.requestLayout();
+            }
+        }
+    }
+
+    private void updateBannerDots() {
+        bannerDots.removeAllViews();
+        for (int index = 0; index < bannerImages.length; index++) {
+            boolean current = index == currentBannerIndex;
+            View dot = new View(this);
+            GradientDrawable background = new GradientDrawable();
+            background.setCornerRadius(dp(8));
+            background.setColor(ContextCompat.getColor(this, current
+                    ? R.color.product_detail_accent : R.color.product_detail_border));
+            dot.setBackground(background);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(current ? 11 : 5), dp(5));
+            params.setMargins(dp(2), 0, dp(2), 0);
+            bannerDots.addView(dot, params);
+        }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        favoriteIds.clear();
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) return;
+        favoritesRef = FirebaseDatabase.getInstance().getReference("favoritos").child(user.getUid());
+        favoritesListener = favoritesRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                favoriteIds.clear();
+                for (DataSnapshot favorite : snapshot.getChildren()) {
+                    if (Boolean.TRUE.equals(favorite.getValue(Boolean.class))) favoriteIds.add(favorite.getKey());
+                }
+                for (int i = 0; i < featuredContainer.getChildCount(); i++) {
+                    View card = featuredContainer.getChildAt(i);
+                    ProductShowcaseCard.showFavorite(card, favoriteIds.contains(card.getTag()));
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) { }
         });
-        container.addView(productCard);
+    }
+
+    @Override
+    protected void onStop() {
+        if (favoritesRef != null && favoritesListener != null) {
+            favoritesRef.removeEventListener(favoritesListener);
+            favoritesRef = null;
+            favoritesListener = null;
+        }
+        super.onStop();
     }
 
     @Override

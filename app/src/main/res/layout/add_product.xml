@@ -5,241 +5,252 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/product_detail_canvas"
+    android:focusableInTouchMode="true"
     tools:context=".MainActivity12">
 
-    <!-- Top Bar -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/cl_top_bar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="64dp"
-        android:paddingHorizontal="16dp"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <ImageView
-            android:id="@+id/iv_back"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:padding="4dp"
-            android:src="@android:drawable/ic_menu_revert"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:tint="@color/text_black"
-            android:contentDescription="@null"
-            android:rotation="180" android:foreground="?attr/selectableItemBackground"/>
-
-        <TextView
-            android:id="@+id/tv_header_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:text="@string/add_product_title"
-            android:textColor="@color/text_black"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toEndOf="@id/iv_back"
-            app:layout_constraintTop_toTopOf="parent" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <ScrollView
-        android:layout_width="match_parent"
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="0dp"
         android:layout_height="0dp"
-        android:fillViewport="true"
+        android:scrollbars="none"
         app:layout_constraintBottom_toTopOf="@id/custom_bottom_nav"
-        app:layout_constraintTop_toBottomOf="@id/cl_top_bar">
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_max="580dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:paddingHorizontal="18dp"
+            android:paddingTop="13dp"
+            android:paddingBottom="20dp">
 
-            <!-- Image Upload Area -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="15dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/iv_back"
+                    style="@style/Widget.TechnoCat.AdminIconButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_product_detail_round"
+                    android:contentDescription="@string/admin_back"
+                    android:src="@drawable/ic_product_detail_back"
+                    android:tint="@color/product_detail_ink" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="11dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Widget.TechnoCat.AdminCaption"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/admin_catalog_section" />
+
+                    <TextView
+                        android:id="@+id/tv_header_title"
+                        style="@style/Widget.TechnoCat.AdminTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        android:text="@string/add_product_title" />
+                </LinearLayout>
+            </LinearLayout>
             <LinearLayout
                 android:id="@+id/ll_upload_image"
                 android:layout_width="match_parent"
-                android:layout_height="140dp"
-                android:background="@drawable/bg_image_upload"
+                android:layout_height="132dp"
+                android:background="@drawable/bg_admin_photo"
+                android:clickable="true"
+                android:clipToOutline="true"
+                android:contentDescription="@string/add_image"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 android:gravity="center"
-                android:orientation="vertical" android:foreground="?attr/selectableItemBackground">
+                android:orientation="vertical">
 
                 <ImageView
                     android:id="@+id/image_camara"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:importantForAccessibility="no"
                     android:src="@drawable/ic_camera"
-                    app:tint="@color/text_grey"
-                    android:contentDescription="@null" />
+                    app:tint="@color/product_detail_accent" />
 
                 <TextView
                     android:id="@+id/tv_add_image"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="6dp"
+                    android:importantForAccessibility="no"
                     android:text="@string/add_image"
-                    android:textColor="@color/text_grey"
-                    android:textSize="14sp" />
+                    android:textColor="@color/product_detail_ink"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
             </LinearLayout>
-
-            <!-- Product Name -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:labelFor="@id/textBox_name"
-                android:text="@string/label_product_name"
-                android:textColor="@color/text_black"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <EditText
-                android:id="@+id/textBox_name"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_input"
-                android:hint="@string/hint_product_name"
-                android:inputType="textPersonName"
-                android:paddingHorizontal="16dp"
-                android:textColor="@color/text_black"
-                android:textColorHint="@color/text_grey"
-                android:textSize="15sp"
-                android:importantForAutofill="no"
-                android:imeOptions="actionNext"
-            
-        android:minHeight="56dp"
-    />
-
-            <!-- Category Dropdown -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:labelFor="@id/textBox_price"
-                android:text="@string/label_category"
-                android:textColor="@color/text_black"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/combo_category"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_input"
-                android:paddingHorizontal="16dp" android:foreground="?attr/selectableItemBackground">
+                android:layout_marginTop="11dp"
+                android:background="@drawable/bg_profile_surface"
+                android:orientation="vertical"
+                android:padding="13dp">
 
                 <TextView
-                    android:id="@+id/tv_selected_category"
-                    android:layout_width="0dp"
+                    style="@style/Widget.TechnoCat.AdminSection"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/hint_category"
-                    android:textColor="@color/text_grey"
-                    android:textSize="15sp"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="@+id/iv_arrow"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    android:accessibilityHeading="true"
+                    android:text="@string/admin_product_info" />
 
-                <ImageView
-                    android:id="@+id/iv_arrow"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@drawable/ic_arrow_drop_down"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:tint="@color/text_black"
-                    android:contentDescription="@null" />
-            </androidx.constraintlayout.widget.ConstraintLayout>
+                <TextView
+                    style="@style/Widget.TechnoCat.LoginLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:labelFor="@+id/textBox_name"
+                    android:text="@string/label_product_name" />
 
-            <!-- Price -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:labelFor="@id/textBox_description"
-                android:text="@string/label_price"
-                android:textColor="@color/text_black"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                <EditText
+                    android:id="@id/textBox_name"
+                    style="@style/Widget.TechnoCat.LoginInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:background="@drawable/bg_login_field"
+                    android:hint="@string/hint_product_name"
+                    android:inputType="textCapSentences" />
+                <TextView
+                    style="@style/Widget.TechnoCat.LoginLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:labelFor="@+id/combo_category"
+                    android:text="@string/label_category" />
 
-            <EditText
-                android:id="@+id/textBox_price"
+                <LinearLayout
+                    android:id="@id/combo_category"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:background="@drawable/bg_admin_category"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:minHeight="52dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp">
+
+                    <TextView
+                        android:id="@+id/tv_selected_category"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/hint_category"
+                        android:textColor="@color/product_detail_ink"
+                        android:textSize="16sp" />
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_arrow_drop_down"
+                        app:tint="@color/product_detail_accent" />
+                </LinearLayout>
+
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/ll_specifications"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_input"
-                android:hint="@string/hint_price"
-                android:inputType="numberDecimal"
-                android:paddingHorizontal="16dp"
-                android:textColor="@color/text_black"
-                android:textColorHint="@color/text_grey"
-                android:textSize="15sp"
-                android:importantForAutofill="no"
-                android:imeOptions="actionNext"
-            
-        android:minHeight="56dp"
-    />
-
-            <!-- Description -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/label_description"
-                android:textColor="@color/text_black"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <EditText
-                android:id="@+id/textBox_description"
+                android:layout_marginTop="11dp"
+                android:background="@drawable/bg_profile_surface"
+                android:orientation="vertical"
+                android:padding="13dp"
+                android:visibility="gone" />
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_input"
-                android:gravity="top"
-                android:hint="@string/hint_description"
-                android:inputType="textMultiLine"
-                android:minHeight="100dp"
-                android:padding="16dp"
-                android:textColor="@color/text_black"
-                android:textColorHint="@color/text_grey"
-                android:textSize="15sp"
-                android:importantForAutofill="no"
-                android:imeOptions="actionDone"
-            />
+                android:layout_marginTop="11dp"
+                android:background="@drawable/bg_profile_surface"
+                android:orientation="vertical"
+                android:padding="13dp">
 
-            <Button
+                <TextView
+                    style="@style/Widget.TechnoCat.AdminSection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:text="@string/admin_price_and_stock" />
+
+                <TextView
+                    style="@style/Widget.TechnoCat.LoginLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:labelFor="@+id/textBox_price"
+                    android:text="@string/label_price" />
+
+                <EditText
+                    android:id="@id/textBox_price"
+                    style="@style/Widget.TechnoCat.LoginInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:background="@drawable/bg_login_field"
+                    android:hint="@string/hint_price"
+                    android:inputType="numberDecimal" />
+                <TextView
+                    style="@style/Widget.TechnoCat.LoginLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:labelFor="@+id/et_product_stock"
+                    android:text="@string/admin_stock_label" />
+
+                <EditText
+                    android:id="@id/et_product_stock"
+                    style="@style/Widget.TechnoCat.LoginInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:background="@drawable/bg_login_field"
+                    android:hint="@string/catalog_stock_hint"
+                    android:inputType="number" />
+
+            </LinearLayout>
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_save_product"
+                style="@style/Widget.TechnoCat.LoginButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_button"
-                android:text="@string/btn_save"
-                android:textAllCaps="false"
-                android:textColor="?attr/colorOnPrimary"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                app:backgroundTint="@null" 
-        android:minHeight="56dp"
-    />
+                android:layout_marginTop="14dp"
+                android:text="@string/admin_save_product"
+                android:textColor="@android:color/white"
+                app:backgroundTint="@color/login_blue"
+                app:icon="@drawable/ic_register_check"
+                app:iconTint="@android:color/white" />
 
         </LinearLayout>
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
 
-    <!-- Bottom Navigation Bar -->
     <include
         android:id="@+id/custom_bottom_nav"
         layout="@layout/layout_custom_bottom_nav"
         android:layout_width="match_parent"
-        android:layout_height="136dp"
+        android:layout_height="@dimen/bottom_nav_height"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
-
 </androidx.constraintlayout.widget.ConstraintLayout>

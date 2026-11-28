@@ -42,6 +42,8 @@ public class BottomNavBarHelper {
     }
 
     private static Bitmap cachedProfileBitmap = null;
+    private static String cachedProfileUid = null;
+    private static long profileSession = 0;
     private static final ExecutorService navExecutor = Executors.newSingleThreadExecutor();
 
     public static void setup(Activity activity, Tab activeTab) {
@@ -128,13 +130,22 @@ public class BottomNavBarHelper {
     private static void loadProfileImage(Activity activity, ShapeableImageView activeAvatar, ShapeableImageView inactiveAvatar) {
         if (activeAvatar == null && inactiveAvatar == null) return;
 
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        String uid = user == null ? null : user.getUid();
+        if (!java.util.Objects.equals(uid, cachedProfileUid)) {
+            clearProfileImageCache();
+            cachedProfileUid = uid;
+        }
+        // Reused activities must also discard the previous account's displayed bitmap.
+        resetAvatar(activeAvatar);
+        resetAvatar(inactiveAvatar);
+        if (user == null) return;
+        final long session = profileSession;
+
         if (cachedProfileBitmap != null) {
             applyBitmapToAvatars(activity, cachedProfileBitmap, activeAvatar, inactiveAvatar);
             return;
         }
-
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-        if (user == null) return;
 
         Uri photoUri = user.getPhotoUrl();
         if (photoUri == null) {
@@ -152,6 +163,7 @@ public class BottomNavBarHelper {
         userRef.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (!isCurrentProfile(uid, session)) return;
                 String storedPhoto = snapshot.child("fotoPerfil").getValue(String.class);
                 Uri finalUri = initialUri;
                 if (storedPhoto != null && !storedPhoto.trim().isEmpty()) {
@@ -163,8 +175,11 @@ public class BottomNavBarHelper {
                     navExecutor.execute(() -> {
                         Bitmap bitmap = fetchImageBitmap(uriToFetch);
                         if (bitmap != null) {
-                            cachedProfileBitmap = bitmap;
-                            activity.runOnUiThread(() -> applyBitmapToAvatars(activity, bitmap, activeAvatar, inactiveAvatar));
+                            activity.runOnUiThread(() -> {
+                                if (!isCurrentProfile(uid, session)) return;
+                                cachedProfileBitmap = bitmap;
+                                applyBitmapToAvatars(activity, bitmap, activeAvatar, inactiveAvatar);
+                            });
                         }
                     });
                 }
@@ -172,17 +187,40 @@ public class BottomNavBarHelper {
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
+                if (!isCurrentProfile(uid, session)) return;
                 if (initialUri != null) {
                     navExecutor.execute(() -> {
                         Bitmap bitmap = fetchImageBitmap(initialUri);
                         if (bitmap != null) {
-                            cachedProfileBitmap = bitmap;
-                            activity.runOnUiThread(() -> applyBitmapToAvatars(activity, bitmap, activeAvatar, inactiveAvatar));
+                            activity.runOnUiThread(() -> {
+                                if (!isCurrentProfile(uid, session)) return;
+                                cachedProfileBitmap = bitmap;
+                                applyBitmapToAvatars(activity, bitmap, activeAvatar, inactiveAvatar);
+                            });
                         }
                     });
                 }
             }
         });
+    }
+
+    public static void clearProfileImageCache() {
+        cachedProfileBitmap = null;
+        cachedProfileUid = null;
+        profileSession++;
+    }
+
+    private static boolean isCurrentProfile(String uid, long session) {
+        FirebaseUser current = FirebaseAuth.getInstance().getCurrentUser();
+        return session == profileSession && current != null && uid.equals(current.getUid())
+                && uid.equals(cachedProfileUid);
+    }
+
+    private static void resetAvatar(ImageView avatar) {
+        if (avatar == null) return;
+        avatar.setImageResource(R.drawable.ic_person_outline);
+        avatar.setImageTintList(android.content.res.ColorStateList.valueOf(
+                ContextCompat.getColor(avatar.getContext(), R.color.text_grey)));
     }
 
     private static void applyBitmapToAvatars(Activity activity, Bitmap bitmap, ShapeableImageView activeAvatar, ShapeableImageView inactiveAvatar) {

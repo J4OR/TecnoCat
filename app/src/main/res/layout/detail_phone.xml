@@ -5,157 +5,251 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/product_detail_canvas"
     tools:context=".MainActivity6">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/cl_top_bar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="64dp"
+        android:layout_width="0dp"
+        android:layout_height="62dp"
         android:paddingHorizontal="16dp"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
         <ImageView
             android:id="@+id/iv_back"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:padding="4dp"
-            android:src="@android:drawable/ic_menu_revert"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_product_detail_round"
+            android:contentDescription="@string/product_detail_back"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:padding="12dp"
+            android:src="@drawable/ic_product_detail_back"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:tint="@color/text_black"
-            android:contentDescription="@null"
-            android:rotation="180" android:foreground="?attr/selectableItemBackground"/>
+            app:tint="@color/product_detail_ink" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="8dp"
+            android:accessibilityHeading="true"
+            android:gravity="center"
+            android:text="@string/product_detail_title"
+            android:textColor="@color/product_detail_muted"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/iv_fav"
+            app:layout_constraintStart_toEndOf="@id/iv_back"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <ImageView
             android:id="@+id/iv_fav"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:padding="4dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_product_detail_round"
+            android:contentDescription="@string/favorite_accessibility_add"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:padding="12dp"
             android:src="@drawable/ic_star_outline"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            android:contentDescription="@string/favorite_accessibility_add"
-            android:foreground="?attr/selectableItemBackground"/>
-
+            app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <ScrollView
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="0dp"
+        android:clipToPadding="false"
         android:fillViewport="true"
-        app:layout_constraintBottom_toTopOf="@id/custom_bottom_nav"
+        android:paddingHorizontal="16dp"
+        app:layout_constraintBottom_toTopOf="@id/detail_actions"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/cl_top_bar">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingTop="4dp"
+            android:paddingBottom="12dp">
 
-            <!-- Product Image -->
-            <ImageView
-                android:id="@+id/iv_product"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="280dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/gato__1_"
-                android:contentDescription="@null" />
+                android:layout_height="224dp"
+                android:background="@drawable/bg_product_detail_photo"
+                android:clipToOutline="true">
+
+                <ImageView
+                    android:id="@+id/iv_product"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/catalog_photo_enlarge"
+                    android:focusable="true"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_box" />
+
+                <TextView
+                    android:id="@+id/tv_product_availability"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|start"
+                    android:layout_margin="12dp"
+                    android:background="@drawable/bg_product_detail_badge"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
+                    android:text="@string/catalog_stock_unknown"
+                    android:textColor="#F3F7FF"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/tv_detail_name"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="14dp"
                 android:text="@string/product_name_placeholder"
-                android:textColor="@color/text_black"
+                android:textColor="@color/product_detail_ink"
                 android:textSize="28sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/tv_detail_price"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/product_price_placeholder"
-                android:textColor="@color/brand_blue"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="20dp"
-                android:background="#EEEEEE" />
-
-            <!-- Description Section -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="@string/product_description_title"
-                android:textColor="@color/text_black"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tv_detail_desc"
+                android:id="@+id/tv_detail_metadata"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/no_description_available"
-                android:textColor="@color/text_grey"
-                android:textSize="15sp" />
+                android:layout_marginTop="2dp"
+                android:textColor="@color/product_detail_muted"
+                android:textSize="14sp"
+                android:visibility="gone" />
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="20dp"
-                android:background="#EEEEEE" />
-
-            <!-- Action Button -->
             <LinearLayout
-                android:id="@+id/btn_whatsapp"
+                android:id="@+id/detail_price_group"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="28dp"
-                android:layout_marginBottom="16dp"
-                android:elevation="5dp"
-                android:outlineAmbientShadowColor="@color/brand_green"
-                android:outlineSpotShadowColor="@color/brand_green"
-                android:background="@drawable/bg_whatsapp_button"
-                android:gravity="center"
-                android:orientation="horizontal"
-                android:paddingHorizontal="16dp">
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="bottom"
+                android:orientation="horizontal">
 
-                <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/_28afd71d9474a014395faca3c7c6edab"
-                    app:tint="@color/white" />
+                <TextView
+                    android:id="@+id/tv_detail_price"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/product_price_placeholder"
+                    android:textColor="@color/product_detail_ink"
+                    android:textSize="32sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:text="@string/btn_contact"
-                    android:textColor="@color/white"
-                    android:textSize="16sp"
+                    android:layout_marginStart="9dp"
+                    android:layout_marginBottom="4dp"
+                    android:text="@string/product_detail_currency"
+                    android:textColor="@color/product_detail_muted"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
+            <LinearLayout
+                android:id="@+id/detail_specifications_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:text="@string/specifications_title"
+                    android:textColor="@color/product_detail_ink"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/ll_specifications"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/detail_actions"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="4dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:paddingVertical="6dp"
+        app:layout_constraintBottom_toTopOf="@id/custom_bottom_nav"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_store_directions"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="2"
+            android:minHeight="52dp"
+            android:background="@drawable/bg_product_detail_route"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="5dp"
+            android:text="@string/product_detail_directions"
+            android:textAllCaps="false"
+            android:textColor="@color/product_detail_ink"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            app:backgroundTint="@null"
+            app:icon="@drawable/ic_nav_map"
+            app:iconGravity="textStart"
+            app:iconPadding="4dp"
+            app:iconSize="18dp"
+            app:iconTint="@color/product_detail_accent" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_whatsapp"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="3"
+            android:minHeight="52dp"
+            android:background="@drawable/bg_product_detail_whatsapp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="6dp"
+            android:text="@string/catalog_whatsapp"
+            android:textAllCaps="false"
+            android:textColor="#082B18"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            app:backgroundTint="@null"
+            app:icon="@drawable/_28afd71d9474a014395faca3c7c6edab"
+            app:iconGravity="textStart"
+            app:iconPadding="5dp"
+            app:iconSize="20dp"
+            app:iconTint="#082B18" />
+    </LinearLayout>
 
     <!-- Bottom Navigation Bar -->
     <include
         android:id="@+id/custom_bottom_nav"
         layout="@layout/layout_custom_bottom_nav"
         android:layout_width="match_parent"
-        android:layout_height="136dp"
+        android:layout_height="@dimen/bottom_nav_height"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />

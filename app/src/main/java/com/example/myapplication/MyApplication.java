@@ -9,6 +9,7 @@ public class MyApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        new InternetGate(this);
         SharedPreferences prefs = getSharedPreferences("theme_prefs", MODE_PRIVATE);
         if (prefs.contains("is_dark_mode")) {
             boolean isDark = prefs.getBoolean("is_dark_mode", false);

@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/custom_bottom_nav"
     android:layout_width="match_parent"
-    android:layout_height="136dp"
+    android:layout_height="@dimen/bottom_nav_height"
     android:clipChildren="false"
     android:clipToPadding="false"
     tools:ignore="MergeRootFrame">
@@ -13,15 +13,16 @@
     <androidx.cardview.widget.CardView
         android:id="@+id/cv_nav_bar"
         android:layout_width="match_parent"
-        android:layout_height="120dp"
+        android:layout_height="@dimen/bottom_nav_surface_height"
         android:layout_gravity="bottom"
         android:layout_marginStart="12dp"
         android:layout_marginEnd="12dp"
         android:layout_marginBottom="8dp"
         app:cardBackgroundColor="@color/nav_bar_surface"
-        app:cardCornerRadius="28dp"
-        app:cardElevation="10dp"
-        app:cardMaxElevation="14dp"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="4dp"
+        app:cardMaxElevation="4dp"
+        app:cardUseCompatPadding="false"
         app:cardPreventCornerOverlap="false">
 
         <LinearLayout
@@ -46,8 +47,8 @@
                 <!-- Raised White Ring -->
                 <View
                     android:id="@+id/v_home_ring"
-                    android:layout_width="54dp"
-                    android:layout_height="54dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="center_horizontal|top"
                     android:layout_marginTop="0dp"
                     android:background="@drawable/bg_nav_active_ring"
@@ -58,8 +59,8 @@
                 <!-- Raised Blue Circle -->
                 <FrameLayout
                     android:id="@+id/fl_home_icon_container"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:layout_gravity="center_horizontal|top"
                     android:layout_marginTop="4dp"
                     android:background="@drawable/bg_nav_active_circle"
@@ -95,11 +96,12 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:paddingHorizontal="2dp"
-                    android:layout_gravity="center_horizontal|bottom"
-                    android:layout_marginBottom="4dp"
+                    android:layout_gravity="center_horizontal|top"
+                    android:layout_marginTop="50dp"
                     android:text="@string/nav_home"
                     android:textColor="@color/text_grey"
                     android:textSize="11sp"
+                    android:includeFontPadding="false"
                     android:textStyle="normal" />
 
             </FrameLayout>
@@ -119,8 +121,8 @@
                 <!-- Raised White Ring -->
                 <View
                     android:id="@+id/v_map_ring"
-                    android:layout_width="54dp"
-                    android:layout_height="54dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="center_horizontal|top"
                     android:layout_marginTop="0dp"
                     android:background="@drawable/bg_nav_active_ring"
@@ -131,8 +133,8 @@
                 <!-- Raised Blue Circle -->
                 <FrameLayout
                     android:id="@+id/fl_map_icon_container"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:layout_gravity="center_horizontal|top"
                     android:layout_marginTop="4dp"
                     android:background="@drawable/bg_nav_active_circle"
@@ -168,11 +170,12 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:paddingHorizontal="2dp"
-                    android:layout_gravity="center_horizontal|bottom"
-                    android:layout_marginBottom="4dp"
+                    android:layout_gravity="center_horizontal|top"
+                    android:layout_marginTop="50dp"
                     android:text="@string/nav_map"
                     android:textColor="@color/text_grey"
                     android:textSize="11sp"
+                    android:includeFontPadding="false"
                     android:textStyle="normal" />
 
             </FrameLayout>
@@ -192,8 +195,8 @@
                 <!-- Raised White Ring -->
                 <View
                     android:id="@+id/v_catalog_ring"
-                    android:layout_width="54dp"
-                    android:layout_height="54dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="center_horizontal|top"
                     android:layout_marginTop="0dp"
                     android:background="@drawable/bg_nav_active_ring"
@@ -204,8 +207,8 @@
                 <!-- Raised Blue Circle -->
                 <FrameLayout
                     android:id="@+id/fl_catalog_icon_container"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:layout_gravity="center_horizontal|top"
                     android:layout_marginTop="4dp"
                     android:background="@drawable/bg_nav_active_circle"
@@ -241,11 +244,12 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:paddingHorizontal="2dp"
-                    android:layout_gravity="center_horizontal|bottom"
-                    android:layout_marginBottom="4dp"
+                    android:layout_gravity="center_horizontal|top"
+                    android:layout_marginTop="50dp"
                     android:text="@string/nav_catalog"
                     android:textColor="@color/text_grey"
                     android:textSize="11sp"
+                    android:includeFontPadding="false"
                     android:textStyle="normal" />
 
             </FrameLayout>
@@ -265,8 +269,8 @@
                 <!-- Raised White Ring -->
                 <View
                     android:id="@+id/v_profile_ring"
-                    android:layout_width="54dp"
-                    android:layout_height="54dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="center_horizontal|top"
                     android:layout_marginTop="0dp"
                     android:background="@drawable/bg_nav_active_ring"
@@ -277,8 +281,8 @@
                 <!-- Raised Blue Circle Container for Active Avatar -->
                 <FrameLayout
                     android:id="@+id/fl_profile_icon_container"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:layout_gravity="center_horizontal|top"
                     android:layout_marginTop="4dp"
                     android:background="@drawable/bg_nav_active_circle"
@@ -316,11 +320,12 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:paddingHorizontal="2dp"
-                    android:layout_gravity="center_horizontal|bottom"
-                    android:layout_marginBottom="4dp"
+                    android:layout_gravity="center_horizontal|top"
+                    android:layout_marginTop="50dp"
                     android:text="@string/nav_profile"
                     android:textColor="@color/text_grey"
                     android:textSize="11sp"
+                    android:includeFontPadding="false"
                     android:textStyle="normal" />
 
             </FrameLayout>

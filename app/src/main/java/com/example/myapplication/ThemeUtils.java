@@ -8,6 +8,7 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.view.View;
+import android.widget.CompoundButton;
 import android.widget.ImageView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -28,17 +29,26 @@ public class ThemeUtils {
 
     public static void setupThemeToggle(AppCompatActivity activity) {
         ImageView btnThemeToggle = activity.findViewById(R.id.btn_theme_toggle);
+        CompoundButton themeSwitch = activity.findViewById(R.id.switch_profile_dark);
         View vThemeOverlay = activity.findViewById(R.id.v_theme_overlay);
 
         int currentNightMode = activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         boolean isDarkMode = (currentNightMode == Configuration.UI_MODE_NIGHT_YES);
+        if (themeSwitch != null) {
+            themeSwitch.setChecked(isDarkMode);
+        }
 
         if (btnThemeToggle != null) {
             btnThemeToggle.setImageResource(isDarkMode ? R.drawable.ic_sun : R.drawable.ic_moon);
 
-            btnThemeToggle.setOnClickListener(v -> {
+            View.OnClickListener toggleTheme = v -> {
+                if (!btnThemeToggle.isEnabled()) return;
                 btnThemeToggle.setEnabled(false);
                 boolean targetDarkMode = !isDarkMode;
+                if (themeSwitch != null) {
+                    themeSwitch.setChecked(targetDarkMode);
+                    themeSwitch.setEnabled(false);
+                }
 
                 // Animación de rotación del icono
                 btnThemeToggle.animate()
@@ -81,7 +91,11 @@ public class ThemeUtils {
                     );
                     activity.recreate();
                 }
-            });
+            };
+            btnThemeToggle.setOnClickListener(toggleTheme);
+            if (themeSwitch != null) {
+                themeSwitch.setOnClickListener(toggleTheme);
+            }
         }
 
         // Animación suave de entrada tras reiniciar con el nuevo tema

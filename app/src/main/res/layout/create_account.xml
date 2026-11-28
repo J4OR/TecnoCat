@@ -5,143 +5,168 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/product_detail_canvas"
+    android:focusableInTouchMode="true"
     tools:context=".MainActivity3">
 
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline_start"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.05" />
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline_end"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.95" />
-
-    <TextView
-        android:id="@+id/tv_title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="48dp"
-        android:fontFamily="sans-serif-black"
-        android:text="@string/register_title"
-        android:textColor="@color/text_black"
-        android:textSize="28sp"
-        android:textStyle="bold"
+    <View
+        android:layout_width="0dp"
+        android:layout_height="302dp"
+        android:background="@drawable/bg_login_glow"
+        android:importantForAccessibility="no"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <ScrollView
+    <include
+        android:id="@+id/tv_no_internet"
+        layout="@layout/layout_connection_alert"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="8dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_max="432dp" />
+
+    <androidx.core.widget.NestedScrollView
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="32dp"
-        android:layout_marginBottom="16dp"
         android:fillViewport="true"
+        android:scrollbars="none"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="@id/guideline_end"
-        app:layout_constraintStart_toStartOf="@id/guideline_start"
-        app:layout_constraintTop_toBottomOf="@id/tv_title">
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tv_no_internet"
+        app:layout_constraintWidth_max="480dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <!-- Nombre Completo -->
-            <TextView
-                android:id="@+id/tv_name_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/label_name"
-                android:textColor="@color/text_black"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:labelFor="@id/etNombreCompleto" />
-
-            <EditText
-                android:id="@+id/etNombreCompleto"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:autofillHints="name"
-                android:background="@drawable/bg_input"
-                android:hint="@string/hint_name"
-                android:inputType="textPersonName"
-                android:paddingHorizontal="16dp"
-                android:textColor="@color/text_black"
-                android:textColorHint="@color/text_grey"
-                tools:ignore="LabelFor,VisualLintTextFieldSize,TextContrastCheck"
-                android:imeOptions="actionNext"
-            
-        android:minHeight="56dp"
-    />
-
-            <!-- Correo Electronico -->
-            <TextView
-                android:id="@+id/tv_email_reg_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/label_email_reg"
-                android:textColor="@color/text_black"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:labelFor="@id/etCorreo" />
-
-            <EditText
-                android:id="@+id/etCorreo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:autofillHints="emailAddress"
-                android:background="@drawable/bg_input"
-                android:hint="@string/hint_email_reg"
-                android:inputType="textEmailAddress"
-                android:paddingHorizontal="16dp"
-                android:textColor="@color/text_black"
-                android:textColorHint="@color/text_grey"
-                tools:ignore="LabelFor,VisualLintTextFieldSize,TextContrastCheck"
-                android:imeOptions="actionNext"
-            
-        android:minHeight="56dp"
-    />
-
-            <!-- Contraseña -->
-            <TextView
-                android:id="@+id/tv_password_reg_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/label_password"
-                android:textColor="@color/text_black"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:labelFor="@id/etContrasena" />
+            android:orientation="vertical"
+            android:paddingHorizontal="24dp"
+            android:paddingTop="9dp"
+            android:paddingBottom="22dp">
 
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="8dp">
+                android:layout_height="wrap_content">
+
+                <ImageButton
+                    android:id="@+id/btn_cancel"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="start|top"
+                    android:background="@drawable/bg_product_detail_round"
+                    android:contentDescription="@string/register_back"
+                    android:foreground="?attr/selectableItemBackgroundBorderless"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_product_detail_back"
+                    app:tint="@color/product_detail_ink" />
+
+                <ImageView
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="25dp"
+                    android:background="@drawable/bg_login_logo"
+                    android:clipToOutline="true"
+                    android:importantForAccessibility="no"
+                    android:padding="2dp"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/gato__1_" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tv_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:accessibilityHeading="true"
+                android:fontFamily="sans-serif-black"
+                android:gravity="center"
+                android:text="@string/register_title"
+                android:textColor="@color/product_detail_ink"
+                android:textSize="30sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:text="@string/register_subtitle"
+                android:textColor="@color/product_detail_muted"
+                android:textSize="14sp" />
+
+            <TextView
+                style="@style/Widget.TechnoCat.LoginLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="15dp"
+                android:labelFor="@+id/etNombreCompleto"
+                android:text="@string/register_name_label" />
+            <EditText
+                android:id="@id/etNombreCompleto"
+                style="@style/Widget.TechnoCat.LoginInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:autofillHints="personName"
+                android:background="@drawable/bg_login_field"
+                android:drawableStart="@drawable/ic_person_outline"
+                android:drawableTint="@color/product_detail_accent"
+                android:hint="@string/register_name_hint"
+                android:imeOptions="actionNext"
+                android:inputType="textPersonName|textCapWords" />
+
+            <TextView
+                style="@style/Widget.TechnoCat.LoginLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:labelFor="@+id/etCorreo"
+                android:text="@string/label_email" />
+            <EditText
+                android:id="@id/etCorreo"
+                style="@style/Widget.TechnoCat.LoginInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:autofillHints="emailAddress"
+                android:background="@drawable/bg_login_field"
+                android:drawableStart="@drawable/ic_login_email"
+                android:hint="@string/login_email_hint"
+                android:imeOptions="actionNext"
+                android:inputType="textEmailAddress" />
+
+            <TextView
+                style="@style/Widget.TechnoCat.LoginLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:labelFor="@+id/etContrasena"
+                android:text="@string/label_password" />
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:addStatesFromChildren="true"
+                android:background="@drawable/bg_login_field">
 
                 <EditText
-                    android:id="@+id/etContrasena"
+                    android:id="@id/etContrasena"
+                    style="@style/Widget.TechnoCat.LoginInput"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:autofillHints="password"
-                    android:background="@drawable/bg_input"
-                    android:hint="@string/hint_password"
-                    android:inputType="textPassword"
-                    android:paddingHorizontal="16dp"
-                    android:paddingEnd="64dp"
-                    android:textColor="@color/text_black"
-                    android:textColorHint="@color/text_grey"
-                    tools:ignore="LabelFor,VisualLintTextFieldSize,TextContrastCheck"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="newPassword"
+                    android:background="@null"
+                    android:drawableStart="@drawable/ic_login_lock"
+                    android:hint="@string/login_password_hint"
                     android:imeOptions="actionNext"
-                />
+                    android:inputType="textPassword"
+                    android:paddingEnd="58dp" />
 
                 <ImageButton
                     android:id="@+id/btn_toggle_register_password"
@@ -149,45 +174,50 @@
                     android:layout_height="48dp"
                     android:layout_gravity="end|center_vertical"
                     android:layout_marginEnd="2dp"
-                    android:background="@drawable/bg_password_toggle"
+                    android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/password_show"
                     android:padding="12dp"
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_eye_closed"
-                    app:tint="@color/white" />
+                    app:tint="@color/product_detail_muted" />
             </FrameLayout>
 
-            <!-- Confirmar contraseña -->
             <TextView
-                android:id="@+id/tv_confirm_password_label"
+                android:id="@+id/register_password_requirement"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginTop="4dp"
+                android:drawablePadding="6dp"
+                android:textColor="@color/product_detail_muted"
+                android:textSize="12sp" />
+
+            <TextView
+                style="@style/Widget.TechnoCat.LoginLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/label_confirm_password"
-                android:textColor="@color/text_black"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:labelFor="@id/etConfirmarContrasena" />
-
+                android:layout_marginTop="10dp"
+                android:labelFor="@+id/etConfirmarContrasena"
+                android:text="@string/label_confirm_password" />
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="8dp">
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:addStatesFromChildren="true"
+                android:background="@drawable/bg_login_field">
 
                 <EditText
-                    android:id="@+id/etConfirmarContrasena"
+                    android:id="@id/etConfirmarContrasena"
+                    style="@style/Widget.TechnoCat.LoginInput"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:autofillHints="password"
-                    android:background="@drawable/bg_input"
-                    android:inputType="textPassword"
-                    android:paddingHorizontal="16dp"
-                    android:paddingEnd="64dp"
-                    android:textColor="@color/text_black"
-                    android:textColorHint="@color/text_grey"
-                    tools:ignore="LabelFor,VisualLintTextFieldSize,TextContrastCheck,DuplicateSpeakableTextCheck"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="newPassword"
+                    android:background="@null"
+                    android:drawableStart="@drawable/ic_login_lock"
+                    android:hint="@string/register_confirm_hint"
                     android:imeOptions="actionDone"
-                />
+                    android:inputType="textPassword"
+                    android:paddingEnd="58dp" />
 
                 <ImageButton
                     android:id="@+id/btn_toggle_confirm_password"
@@ -195,48 +225,61 @@
                     android:layout_height="48dp"
                     android:layout_gravity="end|center_vertical"
                     android:layout_marginEnd="2dp"
-                    android:background="@drawable/bg_password_toggle"
+                    android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/password_show"
                     android:padding="12dp"
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_eye_closed"
-                    app:tint="@color/white" />
+                    app:tint="@color/product_detail_muted" />
             </FrameLayout>
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnGuardar"
+                style="@style/Widget.TechnoCat.LoginButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:background="@drawable/bg_button"
-                android:text="@string/btn_save"
-                android:textAllCaps="false"
-                android:textColor="?attr/colorOnPrimary"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                app:backgroundTint="@null" 
-        android:minHeight="56dp"
-    />
+                android:layout_marginTop="18dp"
+                android:text="@string/register_create"
+                android:textColor="@android:color/white"
+                app:backgroundTint="@color/login_blue"
+                app:icon="@drawable/ic_showcase_arrow"
+                app:iconGravity="textEnd"
+                app:iconTint="@android:color/white" />
 
-            <Button
-                android:id="@+id/btn_cancel"
+            <Space
+                android:id="@+id/register_footer_space"
+                android:layout_width="1dp"
+                android:layout_height="16dp"
+                android:layout_weight="1" />
+
+            <LinearLayout
+                android:id="@+id/register_footer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="24dp"
-                android:outlineAmbientShadowColor="@color/text_grey"
-                android:outlineSpotShadowColor="@color/text_grey"
-                android:background="@drawable/bg_button_secondary"
-                android:text="@string/btn_cancel"
-                android:textAllCaps="false"
-                android:textColor="@color/text_black"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                app:backgroundTint="@null" 
-        android:minHeight="56dp"
-    />
+                android:gravity="center"
+                android:orientation="horizontal">
 
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/register_existing_account"
+                    android:textColor="@color/product_detail_muted"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/btn_register_sign_in"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
+                    android:text="@string/register_sign_in"
+                    android:textColor="@color/product_detail_accent"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
         </LinearLayout>
-    </ScrollView>
-
+    </androidx.core.widget.NestedScrollView>
 </androidx.constraintlayout.widget.ConstraintLayout>

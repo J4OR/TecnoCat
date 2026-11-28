@@ -19,6 +19,7 @@ import java.util.concurrent.Executors;
 public class ImageUtils {
     private static final ExecutorService IMAGE_EXECUTOR = Executors.newFixedThreadPool(2);
     private static final int MAX_DECODE_DIMENSION = 1000;
+    private static final int THUMBNAIL_DIMENSION = 400;
     private static final LruCache<String, Bitmap> IMAGE_CACHE = new LruCache<String, Bitmap>(12 * 1024 * 1024) {
         @Override
         protected int sizeOf(String key, Bitmap bitmap) {
@@ -31,12 +32,24 @@ public class ImageUtils {
      */
     public static String uriToBase64(ContentResolver contentResolver, Uri uri) {
         if (uri == null || contentResolver == null) return null;
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
         try (InputStream inputStream = contentResolver.openInputStream(uri)) {
             if (inputStream == null) return null;
-            Bitmap original = BitmapFactory.decodeStream(inputStream);
+            BitmapFactory.decodeStream(inputStream, null, bounds);
+        } catch (Exception e) {
+            return null;
+        }
+        try (InputStream inputStream = contentResolver.openInputStream(uri)) {
+            if (inputStream == null) return null;
+            Bitmap original = BitmapFactory.decodeStream(inputStream, null, samplingOptions(bounds, MAX_DECODE_DIMENSION));
             if (original == null) return null;
 
-            return bitmapToBase64(original);
+            try {
+                return bitmapToBase64(original);
+            } finally {
+                original.recycle();
+            }
         } catch (Exception e) {
             e.printStackTrace();
             return null;
@@ -63,8 +76,9 @@ public class ImageUtils {
 
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         targetBitmap.compress(Bitmap.CompressFormat.JPEG, 75, outputStream);
+        if (targetBitmap != bitmap) targetBitmap.recycle();
         byte[] byteArray = outputStream.toByteArray();
-        return Base64.encodeToString(byteArray, Base64.DEFAULT);
+        return Base64.encodeToString(byteArray, Base64.NO_WRAP);
     }
 
     /**
@@ -72,9 +86,19 @@ public class ImageUtils {
      * luego la Uri local/remota y finalmente la imagen por defecto.
      */
     public static void cargarImagen(Context context, ImageView imageView, String imgUriStr, String imgBase64Str) {
+        loadImage(context, imageView, imgUriStr, imgBase64Str, MAX_DECODE_DIMENSION);
+    }
+
+    public static void cargarMiniatura(Context context, ImageView imageView, String imgUriStr, String imgBase64Str) {
+        loadImage(context, imageView, imgUriStr, imgBase64Str, THUMBNAIL_DIMENSION);
+    }
+
+    private static void loadImage(Context context, ImageView imageView, String imgUriStr, String imgBase64Str,
+                                  int maxDimension) {
         if (imageView == null) return;
         Context appContext = context != null ? context.getApplicationContext() : null;
-        String key = createImageKey(imgUriStr, imgBase64Str);
+        String sourceKey = createImageKey(imgUriStr, imgBase64Str);
+        String key = sourceKey == null ? null : maxDimension + ":" + sourceKey;
         imageView.setTag(R.id.image_request_tag, key);
 
         if (key == null) {
@@ -90,12 +114,14 @@ public class ImageUtils {
 
         imageView.setImageResource(R.drawable.ic_box);
         IMAGE_EXECUTOR.execute(() -> {
-            Bitmap bitmap = decodeImage(appContext, imgUriStr, imgBase64Str);
+            Bitmap bitmap = IMAGE_CACHE.get(key);
+            if (bitmap == null) bitmap = decodeImage(appContext, imgUriStr, imgBase64Str, maxDimension);
             if (bitmap == null) return;
             IMAGE_CACHE.put(key, bitmap);
+            Bitmap result = bitmap;
             imageView.post(() -> {
                 Object currentKey = imageView.getTag(R.id.image_request_tag);
-                if (key.equals(currentKey)) imageView.setImageBitmap(bitmap);
+                if (key.equals(currentKey)) imageView.setImageBitmap(result);
             });
         });
     }
@@ -107,11 +133,11 @@ public class ImageUtils {
         return uri == null || uri.isEmpty() ? null : "uri:" + uri;
     }
 
-    private static Bitmap decodeImage(Context context, String uriText, String base64) {
+    private static Bitmap decodeImage(Context context, String uriText, String base64, int maxDimension) {
         try {
             if (base64 != null && !base64.isEmpty()) {
                 byte[] imageBytes = Base64.decode(base64, Base64.DEFAULT);
-                Bitmap bitmap = decodeSampled(imageBytes);
+                Bitmap bitmap = decodeSampled(imageBytes, maxDimension);
                 if (bitmap != null) return bitmap;
             }
             if (uriText == null || uriText.isEmpty()) return null;
@@ -122,7 +148,7 @@ public class ImageUtils {
                 BitmapFactory.Options bounds = new BitmapFactory.Options();
                 bounds.inJustDecodeBounds = true;
                 BitmapFactory.decodeFile(uri.getPath(), bounds);
-                BitmapFactory.Options options = samplingOptions(bounds);
+                BitmapFactory.Options options = samplingOptions(bounds, maxDimension);
                 return BitmapFactory.decodeFile(uri.getPath(), options);
             }
 
@@ -143,7 +169,7 @@ public class ImageUtils {
                     connection.disconnect();
                 }
             }
-            return decodeSampled(imageBytes);
+            return decodeSampled(imageBytes, maxDimension);
         } catch (Exception ignored) {
             return null;
         }
@@ -158,19 +184,19 @@ public class ImageUtils {
         return output.toByteArray();
     }
 
-    private static Bitmap decodeSampled(byte[] bytes) {
+    private static Bitmap decodeSampled(byte[] bytes, int maxDimension) {
         if (bytes == null || bytes.length == 0) return null;
         BitmapFactory.Options bounds = new BitmapFactory.Options();
         bounds.inJustDecodeBounds = true;
         BitmapFactory.decodeByteArray(bytes, 0, bytes.length, bounds);
-        return BitmapFactory.decodeByteArray(bytes, 0, bytes.length, samplingOptions(bounds));
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.length, samplingOptions(bounds, maxDimension));
     }
 
-    private static BitmapFactory.Options samplingOptions(BitmapFactory.Options bounds) {
+    private static BitmapFactory.Options samplingOptions(BitmapFactory.Options bounds, int maxDimension) {
         BitmapFactory.Options options = new BitmapFactory.Options();
         options.inSampleSize = 1;
         int longestSide = Math.max(bounds.outWidth, bounds.outHeight);
-        while (longestSide / options.inSampleSize > MAX_DECODE_DIMENSION) {
+        while (longestSide / options.inSampleSize > maxDimension) {
             options.inSampleSize *= 2;
         }
         options.inPreferredConfig = Bitmap.Config.RGB_565;

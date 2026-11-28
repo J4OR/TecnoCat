@@ -34,8 +34,9 @@ public class MainActivity12 extends AppCompatActivity {
 
     private ImageView imageCamara;
     private TextView tvAddImage;
-    private EditText etNombre, etPrecio, etDescripcion;
+    private EditText etNombre, etPrecio;
     private TextView tvSelectedCategory;
+    private ProductSpecifications specifications;
 
     private Bitmap imageBitmapSelected = null;
     private Uri imageUriSelected = null;
@@ -70,8 +71,8 @@ public class MainActivity12 extends AppCompatActivity {
 
         etNombre = findViewById(R.id.textBox_name);
         etPrecio = findViewById(R.id.textBox_price);
-        etDescripcion = findViewById(R.id.textBox_description);
         tvSelectedCategory = findViewById(R.id.tv_selected_category);
+        specifications = new ProductSpecifications(findViewById(R.id.ll_specifications));
 
         Button btnSaveProduct = findViewById(R.id.btn_save_product);
 
@@ -131,6 +132,7 @@ public class MainActivity12 extends AppCompatActivity {
         builder.setItems(categorias, (dialog, which) -> {
             if (tvSelectedCategory != null) {
                 tvSelectedCategory.setText(categorias[which]);
+                specifications.setCategory(categorias[which]);
                 tvSelectedCategory.setTextColor(ContextCompat.getColor(this, R.color.text_black));
             }
         });
@@ -141,7 +143,6 @@ public class MainActivity12 extends AppCompatActivity {
         String nombre = etNombre != null ? etNombre.getText().toString().trim() : "";
         String categoria = tvSelectedCategory != null ? tvSelectedCategory.getText().toString().trim() : "";
         String precioStr = etPrecio != null ? etPrecio.getText().toString().trim() : "";
-        String descripcion = etDescripcion != null ? etDescripcion.getText().toString().trim() : "";
 
         // Validaciones
         if (nombre.isEmpty()) {
@@ -177,13 +178,17 @@ public class MainActivity12 extends AppCompatActivity {
             return;
         }
 
-        if (descripcion.isEmpty()) {
-            if (etDescripcion != null) {
-                etDescripcion.setError(getString(R.string.err_enter_product_desc));
-                etDescripcion.requestFocus();
-            }
+        if (!specifications.validate()) return;
+        EditText stockField = findViewById(R.id.et_product_stock);
+        Long stock;
+        try {
+            stock = ProductStock.parse(stockField.getText().toString());
+        } catch (NumberFormatException error) {
+            stockField.setError(getString(R.string.catalog_stock_invalid));
+            stockField.requestFocus();
             return;
         }
+
 
         // Referencia a la colección/nodo "productos" en Firebase Realtime Database
         DatabaseReference productosRef = FirebaseDatabase.getInstance().getReference("productos");
@@ -199,7 +204,9 @@ public class MainActivity12 extends AppCompatActivity {
         productoMap.put("nombre", nombre);
         productoMap.put("categoria", categoria);
         productoMap.put("precio", precio);
-        productoMap.put("descripcion", descripcion);
+        productoMap.put("stock", stock);
+
+        productoMap.put("caracteristicas", specifications.values());
         productoMap.put("activo", true);
 
         String imageBase64 = null;

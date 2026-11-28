@@ -12,12 +12,13 @@ import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.UserInfo;
@@ -42,6 +43,7 @@ public class MainActivity8 extends AppCompatActivity {
     private Uri profilePhotoUri;
     private Uri storedProfilePhotoUri;
     private Bitmap profilePhoto;
+    private BottomSheetDialog profileDetails;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,15 +76,17 @@ public class MainActivity8 extends AppCompatActivity {
             });
         }
 
+        findViewById(R.id.cl_profile_whatsapp).setOnClickListener(v ->
+                StoreContact.openWhatsApp(this, getString(R.string.showcase_help_message)));
+        findViewById(R.id.btn_profile_route).setOnClickListener(v -> {
+            Intent intent = new Intent(this, StoreMapActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+            startActivity(intent);
+        });
+
         View clLogout = findViewById(R.id.cl_logout);
         if (clLogout != null) {
-            clLogout.setOnClickListener(v -> {
-                FirebaseAuth.getInstance().signOut();
-                Intent intent = new Intent(MainActivity8.this, MainActivity2.class);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
-                finish();
-            });
+            clLogout.setOnClickListener(v -> cerrarSesion());
         }
 
         BottomNavBarHelper.setup(this, BottomNavBarHelper.Tab.PROFILE);
@@ -193,6 +197,7 @@ public class MainActivity8 extends AppCompatActivity {
     }
 
     private void cargarDetallesPerfil() {
+        if (profileDetails != null && profileDetails.isShowing()) return;
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
             mostrarDialogoPerfil();
@@ -216,7 +221,8 @@ public class MainActivity8 extends AppCompatActivity {
                     }
                 }
                 if (storedRole != null && !storedRole.trim().isEmpty()) {
-                    profileRole = esRolAdministrador(storedRole)
+                    profileRole = (esRolAdministrador(storedRole)
+                            || "admin@technocat.com".equalsIgnoreCase(profileEmail))
                             ? getString(R.string.role_admin)
                             : getString(R.string.role_customer);
                 }
@@ -231,11 +237,13 @@ public class MainActivity8 extends AppCompatActivity {
     }
 
     private void mostrarDialogoPerfil() {
-        View dialogView = getLayoutInflater().inflate(R.layout.dialog_profile_details, null);
-        ImageView avatar = dialogView.findViewById(R.id.iv_profile_detail_avatar);
-        TextView name = dialogView.findViewById(R.id.tv_profile_detail_name);
-        TextView email = dialogView.findViewById(R.id.tv_profile_detail_email);
-        TextView role = dialogView.findViewById(R.id.tv_profile_detail_role);
+        if (isFinishing() || isDestroyed() || (profileDetails != null && profileDetails.isShowing())) return;
+        BottomSheetDialog dialog = new BottomSheetDialog(this, R.style.ThemeOverlay_TechnoCat_ProfileSheet);
+        dialog.setContentView(R.layout.dialog_profile_details);
+        ImageView avatar = dialog.findViewById(R.id.iv_profile_detail_avatar);
+        TextView name = dialog.findViewById(R.id.tv_profile_detail_name);
+        TextView email = dialog.findViewById(R.id.tv_profile_detail_email);
+        TextView role = dialog.findViewById(R.id.tv_profile_detail_role);
 
         String nameValue = profileName != null && !profileName.trim().isEmpty()
                 ? profileName : getString(R.string.role_customer);
@@ -254,10 +262,26 @@ public class MainActivity8 extends AppCompatActivity {
             cargarFoto(avatar);
         }
 
-        new AlertDialog.Builder(this)
-                .setView(dialogView)
-                .setPositiveButton(android.R.string.ok, null)
-                .show();
+        dialog.findViewById(R.id.btn_profile_details_close).setOnClickListener(v -> dialog.dismiss());
+        dialog.findViewById(R.id.btn_profile_details_cancel).setOnClickListener(v -> dialog.dismiss());
+        dialog.findViewById(R.id.btn_profile_details_logout).setOnClickListener(v -> {
+            dialog.dismiss();
+            cerrarSesion();
+        });
+        dialog.setOnDismissListener(ignored -> profileDetails = null);
+        profileDetails = dialog;
+        dialog.getBehavior().setSkipCollapsed(true);
+        dialog.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+        dialog.show();
+    }
+
+    private void cerrarSesion() {
+        FirebaseAuth.getInstance().signOut();
+        BottomNavBarHelper.clearProfileImageCache();
+        Intent intent = new Intent(this, MainActivity2.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 
     private void cargarFoto(ImageView imageView) {
@@ -310,6 +334,7 @@ public class MainActivity8 extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (profileDetails != null) profileDetails.dismiss();
         imageExecutor.shutdownNow();
         super.onDestroy();
     }

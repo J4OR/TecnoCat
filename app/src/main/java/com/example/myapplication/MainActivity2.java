@@ -2,10 +2,18 @@ package com.example.myapplication;
 
 import android.content.Intent;
 import android.net.Uri;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.CancellationSignal;
 import android.os.Bundle;
+import android.util.Patterns;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -13,6 +21,7 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.credentials.Credential;
 import androidx.credentials.CredentialManager;
@@ -22,14 +31,15 @@ import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.GetCredentialException;
 import androidx.credentials.exceptions.NoCredentialException;
-import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthInvalidUserException;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.auth.UserInfo;
@@ -51,12 +61,28 @@ public class MainActivity2 extends AppCompatActivity {
     private FirebaseAuth auth;
     private DatabaseReference database;
     private CredentialManager credentialManager;
+    private ConnectivityManager connectivityManager;
+    private boolean monitoringConnection;
+    private final ConnectivityManager.NetworkCallback connectionCallback =
+            new ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onCapabilitiesChanged(@NonNull Network network,
+                                                   @NonNull NetworkCapabilities capabilities) {
+                    updateConnectionUi(hasValidatedInternet(capabilities));
+                }
+
+                @Override
+                public void onLost(@NonNull Network network) {
+                    refreshConnection();
+                }
+            };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.inicio_sesion);
+        connectivityManager = getSystemService(ConnectivityManager.class);
 
         auth = FirebaseAuth.getInstance();
         database = FirebaseDatabase.getInstance().getReference("usuarios");
@@ -65,6 +91,12 @@ public class MainActivity2 extends AppCompatActivity {
         etEmail = findViewById(R.id.et_email);
         etPassword = findViewById(R.id.et_password);
         PasswordVisibilityToggle.bind(etPassword, findViewById(R.id.btn_toggle_login_password));
+        etPassword.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId != EditorInfo.IME_ACTION_DONE) return false;
+            iniciarSesion();
+            return true;
+        });
+        findViewById(R.id.txt_forgot_password).setOnClickListener(v -> mostrarRecuperacion());
 
         Button btnLogin = findViewById(R.id.btn_login);
         if (btnLogin != null) {
@@ -79,18 +111,81 @@ public class MainActivity2 extends AppCompatActivity {
         TextView txtRegistrar = findViewById(R.id.txtRegistrar);
         if (txtRegistrar != null) {
             txtRegistrar.setOnClickListener(v -> {
+                if (!refreshConnection()) return;
                 Intent intent = new Intent(MainActivity2.this, MainActivity3.class);
                 startActivity(intent);
             });
         }
 
+        View footer = findViewById(R.id.ll_footer);
+        View footerSpace = findViewById(R.id.login_footer_space);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             KeyboardUtils.applyImeInsets(v, insets);
+            int footerVisibility = insets.isVisible(WindowInsetsCompat.Type.ime())
+                    ? View.GONE : View.VISIBLE;
+            footer.setVisibility(footerVisibility);
+            footerSpace.setVisibility(footerVisibility);
             return insets;
         });
     }
 
+    private void mostrarRecuperacion() {
+        if (!refreshConnection()) return;
+        View contenido = getLayoutInflater().inflate(R.layout.dialog_login_reset, null);
+        EditText correo = contenido.findViewById(R.id.et_reset_email);
+        correo.setText(etEmail.getText().toString().trim());
+        correo.setSelection(correo.length());
+
+        AlertDialog dialogo = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.login_reset_title)
+                .setView(contenido)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.login_reset_send, null)
+                .create();
+        dialogo.setOnShowListener(ignored -> {
+            int accent = getColor(R.color.product_detail_accent);
+            Button enviar = dialogo.getButton(AlertDialog.BUTTON_POSITIVE);
+            enviar.setTextColor(accent);
+            dialogo.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(accent);
+            enviar.setOnClickListener(v -> solicitarRecuperacion(dialogo, correo, enviar));
+            correo.setOnEditorActionListener((v, actionId, event) -> {
+                if (actionId != EditorInfo.IME_ACTION_DONE) return false;
+                if (enviar.isEnabled()) enviar.performClick();
+                return true;
+            });
+        });
+        if (dialogo.getWindow() != null) {
+            dialogo.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        }
+        correo.requestFocus();
+        dialogo.show();
+    }
+
+    private void solicitarRecuperacion(AlertDialog dialogo, EditText correo, Button enviar) {
+        if (!refreshConnection()) {
+            correo.setError(getString(R.string.no_internet_title));
+            return;
+        }
+        String email = correo.getText().toString().trim();
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            correo.setError(getString(R.string.login_reset_invalid_email));
+            return;
+        }
+        enviar.setEnabled(false);
+        auth.sendPasswordResetEmail(email).addOnCompleteListener(this, task -> {
+            if (!dialogo.isShowing()) return;
+            if (task.isSuccessful() || task.getException() instanceof FirebaseAuthInvalidUserException) {
+                dialogo.dismiss();
+                Toast.makeText(this, R.string.login_reset_sent, Toast.LENGTH_LONG).show();
+            } else {
+                enviar.setEnabled(true);
+                Toast.makeText(this, R.string.login_reset_error, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
     private void iniciarSesion() {
+        if (!refreshConnection()) return;
         String email = etEmail != null ? etEmail.getText().toString().trim() : "";
         String password = etPassword != null ? etPassword.getText().toString().trim() : "";
 
@@ -128,6 +223,7 @@ public class MainActivity2 extends AppCompatActivity {
     }
 
     private void iniciarSesionConGoogle() {
+        if (!refreshConnection()) return;
         String webClientId = getString(R.string.default_web_client_id);
         if (webClientId.trim().isEmpty()) {
             Toast.makeText(this, R.string.msg_google_setup_required, Toast.LENGTH_LONG).show();
@@ -194,6 +290,7 @@ public class MainActivity2 extends AppCompatActivity {
     }
 
     private void firebaseAuthWithGoogle(String idToken, String googleName, Uri googlePhotoUri) {
+        if (!refreshConnection()) return;
         AuthCredential credential = GoogleAuthProvider.getCredential(idToken, null);
         auth.signInWithCredential(credential)
                 .addOnCompleteListener(this, task -> {
@@ -288,6 +385,52 @@ public class MainActivity2 extends AppCompatActivity {
 
     private boolean isEmpty(String value) {
         return value == null || value.trim().isEmpty();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (connectivityManager != null) {
+            connectivityManager.registerDefaultNetworkCallback(connectionCallback,
+                    new Handler(Looper.getMainLooper()));
+            monitoringConnection = true;
+        }
+        refreshConnection();
+    }
+
+    @Override
+    protected void onStop() {
+        if (monitoringConnection) {
+            connectivityManager.unregisterNetworkCallback(connectionCallback);
+            monitoringConnection = false;
+        }
+        super.onStop();
+    }
+
+    private boolean hasValidatedInternet(NetworkCapabilities capabilities) {
+        return capabilities != null
+                && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+    }
+
+    private boolean refreshConnection() {
+        Network network = connectivityManager == null ? null : connectivityManager.getActiveNetwork();
+        boolean online = network != null && hasValidatedInternet(
+                connectivityManager.getNetworkCapabilities(network));
+        updateConnectionUi(online);
+        return online;
+    }
+
+    private void updateConnectionUi(boolean online) {
+        if (isFinishing() || isDestroyed()) return;
+        View banner = findViewById(R.id.tv_no_internet);
+        banner.setVisibility(online ? View.GONE : View.VISIBLE);
+        for (int id : new int[]{R.id.btn_login, R.id.btn_google, R.id.txtRegistrar,
+                R.id.txt_forgot_password}) {
+            View button = findViewById(id);
+            button.setEnabled(online);
+            button.setAlpha(online ? 1f : .45f);
+        }
     }
 
     private void verificarRolYRedirigir(String uid, String email) {

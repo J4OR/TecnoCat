@@ -1,67 +1,114 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="0dp"
     android:layout_height="wrap_content"
     android:layout_columnWeight="1"
-    android:layout_margin="6dp"
-    android:background="@drawable/bg_category_card"
-
+    android:layout_margin="4dp"
+    android:background="@drawable/bg_product_detail_card"
+    android:clipToOutline="true"
+    android:clickable="true"
+    android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
-    android:padding="8dp">
+    android:orientation="vertical"
+    android:padding="6dp">
 
-    <!-- Image Container with Favorite Button -->
-    <androidx.cardview.widget.CardView
+    <FrameLayout
         android:id="@+id/cv_img"
         android:layout_width="match_parent"
-        android:layout_height="140dp"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="0dp"
-        app:layout_constraintTop_toTopOf="parent">
+        android:layout_height="176dp"
+        android:background="@drawable/bg_product_detail_photo"
+        android:clipToOutline="true">
 
         <ImageView
             android:id="@+id/iv_product"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:contentDescription="@null"
-            android:scaleType="centerCrop"
-            android:src="@drawable/gato__1_" />
+            android:importantForAccessibility="no"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_box" />
 
         <ImageView
             android:id="@+id/iv_fav"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_gravity="end|top"
-            android:layout_margin="8dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_gravity="top|end"
             android:background="@drawable/bg_fav_circle"
             android:contentDescription="@string/favorite_accessibility_add"
-            android:padding="8dp"
-            android:src="@drawable/ic_star_outline"
-            android:foreground="?attr/selectableItemBackground"/>
-    </androidx.cardview.widget.CardView>
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:padding="10dp"
+            android:src="@drawable/ic_star_outline" />
 
-    <!-- Product Name -->
-    <TextView
-        android:id="@+id/tv_name"
+        <TextView
+            android:id="@+id/tv_showcase_stock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:layout_margin="7dp"
+            android:background="@drawable/bg_product_detail_badge"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:textColor="#FFFFFF"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </FrameLayout>
+
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/placeholder_product"
-        android:textColor="@color/text_black"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        app:layout_constraintTop_toBottomOf="@id/cv_img" />
+        android:orientation="vertical"
+        android:paddingHorizontal="6dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="7dp">
 
-    <!-- Product Price -->
-    <TextView
-        android:id="@+id/tv_price"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:text="@string/product_price_placeholder"
-        android:textColor="@color/brand_blue"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        app:layout_constraintTop_toBottomOf="@id/tv_name" />
+        <TextView
+            android:id="@+id/tv_showcase_category"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAllCaps="true"
+            android:textColor="@color/product_detail_accent"
+            android:textSize="10sp"
+            android:textStyle="bold" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <TextView
+            android:id="@+id/tv_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:minLines="2"
+            android:textColor="@color/product_detail_ink"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_price"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/product_detail_ink"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:layout_width="29dp"
+                android:layout_height="29dp"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_showcase_round"
+                android:importantForAccessibility="no"
+                android:padding="6dp"
+                android:src="@drawable/ic_showcase_arrow" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

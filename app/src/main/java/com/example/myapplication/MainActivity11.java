@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -25,6 +24,7 @@ import com.google.firebase.database.ValueEventListener;
 public class MainActivity11 extends AppCompatActivity {
 
     private LinearLayout llProductsContainer;
+    private TextView listStatus;
     private DatabaseReference productosRef;
 
     @Override
@@ -34,8 +34,9 @@ public class MainActivity11 extends AppCompatActivity {
         setContentView(R.layout.admin_product);
 
         llProductsContainer = findViewById(R.id.ll_products_container);
+        listStatus = findViewById(R.id.tv_admin_list_status);
         productosRef = FirebaseDatabase.getInstance().getReference("productos");
-        mostrarCargando();
+        findViewById(R.id.iv_back).setOnClickListener(v -> finish());
 
         TextView btnAddProduct = findViewById(R.id.btn_add_product);
         if (btnAddProduct != null) {
@@ -70,13 +71,13 @@ public class MainActivity11 extends AppCompatActivity {
                 llProductsContainer.removeAllViews();
 
                 if (!snapshot.exists() || !snapshot.hasChildren()) {
-                    mostrarMensaje(getString(R.string.empty_products_admin));
+                    listStatus.setText(R.string.empty_products_admin);
                     return;
                 }
-
                 for (DataSnapshot productSnapshot : snapshot.getChildren()) {
-                    String id = productSnapshot.child("id").getValue(String.class);
+                    String id = productSnapshot.getKey();
                     String nombre = productSnapshot.child("nombre").getValue(String.class);
+                    String categoria = productSnapshot.child("categoria").getValue(String.class);
                     Object precioObj = productSnapshot.child("precio").getValue();
                     String imagenUri = productSnapshot.child("imagenUri").getValue(String.class);
                     String imagenBase64 = productSnapshot.child("imagenBase64").getValue(String.class);
@@ -88,12 +89,16 @@ public class MainActivity11 extends AppCompatActivity {
                     TextView tvName = itemView.findViewById(R.id.tv_product_name);
                     TextView tvPrice = itemView.findViewById(R.id.tv_product_price);
                     TextView tvStatus = itemView.findViewById(R.id.tv_product_status);
+                    TextView tvCategory = itemView.findViewById(R.id.tv_product_category);
                     ImageView ivImage = itemView.findViewById(R.id.iv_product_image);
                     ImageView ivDelete = itemView.findViewById(R.id.iv_delete);
 
                     if (tvName != null) {
-                        tvName.setText(nombre != null ? nombre : "Sin nombre");
+                        tvName.setText(nombre != null && !nombre.trim().isEmpty()
+                                ? nombre : getString(R.string.admin_product_fallback));
                     }
+                    tvCategory.setText(categoria != null && !categoria.trim().isEmpty()
+                            ? categoria : getString(R.string.admin_product_other_category));
 
                     if (tvPrice != null) {
                         if (precioObj != null) {
@@ -105,9 +110,11 @@ public class MainActivity11 extends AppCompatActivity {
 
                     if (tvStatus != null) {
                         tvStatus.setText(productoActivo ? R.string.status_active : R.string.status_inactive);
+                        tvStatus.setBackgroundResource(productoActivo
+                                ? R.drawable.bg_showcase_help : R.drawable.bg_admin_delete);
                         tvStatus.setTextColor(androidx.core.content.ContextCompat.getColor(
                                 MainActivity11.this,
-                                productoActivo ? R.color.brand_green : R.color.logout_red));
+                                productoActivo ? R.color.register_valid : R.color.profile_logout_text));
                     }
 
                     if (ivImage != null) {
@@ -134,36 +141,16 @@ public class MainActivity11 extends AppCompatActivity {
 
                     llProductsContainer.addView(itemView);
                 }
+                int count = llProductsContainer.getChildCount();
+                listStatus.setText(getResources().getQuantityString(R.plurals.showcase_product_count, count, count));
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                mostrarMensaje(getString(R.string.error_loading_products));
+                listStatus.setText(R.string.error_loading_products);
                 Toast.makeText(MainActivity11.this, "Error al cargar productos: " + error.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
     }
 
-    private void mostrarCargando() {
-        if (llProductsContainer == null) return;
-        llProductsContainer.removeAllViews();
-        ProgressBar progress = new ProgressBar(this);
-        progress.setIndeterminate(true);
-        progress.setContentDescription(getString(R.string.loading_products));
-        llProductsContainer.addView(progress, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-    }
-
-    private void mostrarMensaje(String mensaje) {
-        if (llProductsContainer == null) return;
-        llProductsContainer.removeAllViews();
-        TextView estado = new TextView(this);
-        estado.setText(mensaje);
-        estado.setTextSize(16);
-        estado.setPadding(16, 24, 16, 24);
-        estado.setGravity(android.view.Gravity.CENTER);
-        estado.setFocusable(true);
-        llProductsContainer.addView(estado, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-    }
 }

@@ -1,80 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
-    android:background="@drawable/bg_category_card"
-    android:padding="12dp">
+    android:layout_marginTop="8dp"
+    android:background="@drawable/bg_profile_surface"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="10dp">
 
-    <!-- Avatar / Role Icon -->
     <ImageView
         android:id="@+id/iv_user_avatar"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:background="@drawable/bg_profile_avatar"
+        android:clipToOutline="true"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:padding="8dp"
+        android:src="@drawable/ic_person_outline"
+        app:tint="@color/product_detail_accent" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="9dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_user_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/product_detail_ink"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_user_email"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:textColor="@color/product_detail_muted"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tv_admin_user_role"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_product_detail_spec_icon"
+            android:paddingHorizontal="7dp"
+            android:paddingVertical="3dp"
+            android:textColor="@color/product_detail_accent"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/iv_edit"
+        style="@style/Widget.TechnoCat.AdminIconButton"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:background="@drawable/bg_logo_circle"
-        android:contentDescription="@null"
-        android:padding="10dp"
-        android:src="@drawable/ic_person_outline"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:tint="@color/brand_blue" />
-
-    <!-- User Full Name -->
-    <TextView
-        android:id="@+id/tv_user_name"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:text="@string/placeholder_user_name"
-        android:textColor="@color/text_black"
-        android:textSize="17sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toStartOf="@+id/iv_edit"
-        app:layout_constraintStart_toEndOf="@id/iv_user_avatar"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <!-- Email -->
-    <TextView
-        android:id="@+id/tv_user_email"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:text="@string/placeholder_email"
-        android:textColor="@color/text_black"
-        android:textSize="14sp"
-        app:layout_constraintEnd_toStartOf="@+id/iv_edit"
-        app:layout_constraintStart_toStartOf="@id/tv_user_name"
-        app:layout_constraintTop_toBottomOf="@id/tv_user_name" />
-
-    <!-- Action: Edit -->
-    <ImageView
-        android:id="@+id/iv_edit"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:layout_marginEnd="8dp"
-        android:contentDescription="@null"
-        android:padding="4dp"
+        android:layout_marginStart="3dp"
+        android:background="@drawable/bg_product_detail_spec_icon"
+        android:contentDescription="@string/edit_user_title"
         android:src="@drawable/ic_edit"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/iv_delete"
-        app:layout_constraintTop_toTopOf="parent"
-        app:tint="@color/text_grey"
-        android:foreground="?attr/selectableItemBackground"/>
+        android:tint="@color/product_detail_accent" />
 
-    <!-- Action: Delete -->
-    <ImageView
+    <ImageButton
         android:id="@+id/iv_delete"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:contentDescription="@null"
-        android:padding="4dp"
+        style="@style/Widget.TechnoCat.AdminIconButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="3dp"
+        android:background="@drawable/bg_admin_delete"
+        android:contentDescription="@string/admin_delete_user_action"
         android:src="@drawable/ic_delete"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:tint="@color/logout_red"
-        android:foreground="?attr/selectableItemBackground"/>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+        android:tint="@color/profile_logout_text" />
+</LinearLayout>

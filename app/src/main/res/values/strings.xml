@@ -5,8 +5,8 @@
     <string name="error_loading_products">No se pudieron cargar los productos. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="loading_products">Cargando productos</string>
     <string name="empty_products_catalog">No hay productos para mostrar con estos filtros. Prueba “Todos” o borra la búsqueda.</string>
-    <string name="app_name">My Application</string>
-    <string name="brand_logo_description">Logo de TechnoCat</string>
+    <string name="app_name">TecnoCat</string>
+    <string name="brand_logo_description">Logo de TecnoCat</string>
     <string name='btn_save'>Guardar</string>
     <string name="btn_cancel">Cancelar</string>
     <string name="login_title">Iniciar sesión</string>
@@ -124,8 +124,8 @@
     <string name="store_map_stop_navigation">Detener navegación</string>
     <string name="store_map_navigation_active">Navegación activa · Sigue la ruta azul</string>
     <string name="store_map_current_speed">Velocidad actual (GPS)</string>
-    <string name="store_map_speed_waiting">Buscando velocidad GPS…</string>
-    <string name="store_map_speed_value">%1$d km/h</string>
+    <string name="store_map_speed_waiting">&#8212;</string>
+    <string name="store_map_speed_value">%1$d</string>
     <string name="store_map_speed_icon">↗</string>
     <string name="store_map_navigation_permission">Activa el permiso de ubicación para iniciar la navegación.</string>
     <string name="store_map_navigation_location_unavailable">No se pudo iniciar el seguimiento. Activa la ubicación del teléfono.</string>
@@ -184,4 +184,5 @@
     <string name="msg_google_database_error">No se pudo guardar el usuario en la base de datos.</string>
     <string name="google_default_user_name">Usuario Google</string>
     <string name="msg_login_generic_error">Error al iniciar sesión</string>
+    <string name="store_map_speed_unit">km/h</string>
 </resources>

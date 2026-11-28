@@ -5,146 +5,260 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/product_detail_canvas"
     tools:context=".MainActivity5">
-
-    <!-- Top Bar -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/cl_top_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="64dp"
+        android:minHeight="82dp"
         android:paddingHorizontal="16dp"
         app:layout_constraintTop_toTopOf="parent">
 
-        <TextView
-            android:id="@+id/tv_header_title"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="@string/catalog_title"
-            android:textColor="@color/text_black"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="parent"
+            android:layout_marginEnd="10dp"
+            android:orientation="vertical"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintEnd_toStartOf="@id/btn_catalog_advanced_filters"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent">
 
+            <TextView
+                android:id="@+id/tv_header_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:text="@string/catalog_title"
+                android:textColor="@color/product_detail_ink"
+                android:textSize="31sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_catalog_subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/showcase_catalog_subtitle"
+                android:textColor="@color/product_detail_muted"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btn_catalog_advanced_filters"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_product_detail_round"
+            android:contentDescription="@string/catalog_filters"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:padding="11dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_catalog_filter"
+            app:tint="@color/product_detail_ink"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- Search Box -->
     <EditText
         android:id="@+id/et_search"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="56dp"
+        android:minHeight="50dp"
         android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="8dp"
-        android:background="@drawable/bg_input"
-        android:drawableStart="@android:drawable/ic_menu_search"
-        android:drawablePadding="12dp"
-        android:hint="@string/hint_search_product"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_showcase_search"
+        android:drawableStart="@drawable/ic_showcase_search"
+        android:drawableTint="@color/product_detail_accent"
+        android:drawablePadding="10dp"
+        android:hint="@string/showcase_search"
+        android:imeOptions="actionSearch"
         android:inputType="text"
+        android:maxLines="1"
         android:paddingHorizontal="16dp"
-        android:textColor="@color/text_black"
-        android:textColorHint="@color/text_grey"
+        android:textColor="@color/product_detail_ink"
+        android:textColorHint="@color/product_detail_muted"
         android:textSize="14sp"
         app:layout_constraintTop_toBottomOf="@id/cl_top_bar"
         android:importantForAutofill="no" />
 
-    <!-- Filter Buttons (Chips) -->
     <LinearLayout
         android:id="@+id/ll_filters"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:baselineAligned="false"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="10dp"
         android:orientation="horizontal"
         android:paddingHorizontal="16dp"
-        tools:ignore="ButtonStyle"
         app:layout_constraintTop_toBottomOf="@id/et_search">
-
         <Button
             android:id="@+id/btn_filter_all"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="0.8"
             android:minHeight="48dp"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_add_button"
+            android:background="@drawable/bg_showcase_search"
             android:gravity="center"
-            android:paddingHorizontal="4dp"
-            android:paddingVertical="8dp"
+            android:paddingHorizontal="3dp"
+            android:paddingVertical="6dp"
             android:text="@string/filter_all"
             android:textAllCaps="false"
-            android:textColor="?attr/colorOnPrimary"
-            android:textSize="12sp"
+            android:textColor="@color/product_detail_muted"
+            android:textSize="13sp"
             android:textStyle="bold"
             app:backgroundTint="@null" />
-
         <Button
             android:id="@+id/btn_filter_phones"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:layout_marginHorizontal="2dp"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
-            android:outlineAmbientShadowColor="@color/text_grey"
-            android:outlineSpotShadowColor="@color/text_grey"
-            android:background="@drawable/bg_button_secondary"
+            android:minHeight="48dp"
+            android:background="@drawable/bg_showcase_search"
             android:gravity="center"
-            android:paddingHorizontal="4dp"
-            android:paddingVertical="8dp"
+            android:paddingHorizontal="3dp"
+            android:paddingVertical="6dp"
             android:text="@string/filter_celulares"
             android:textAllCaps="false"
-            android:textColor="@color/text_black"
-            android:textSize="12sp"
+            android:textColor="@color/product_detail_muted"
+            android:textSize="13sp"
             android:textStyle="bold"
             app:backgroundTint="@null" />
-
         <Button
             android:id="@+id/btn_filter_pcs"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="0dp"
+            android:layout_weight="1.24"
             android:minHeight="48dp"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:outlineAmbientShadowColor="@color/text_grey"
-            android:outlineSpotShadowColor="@color/text_grey"
-            android:background="@drawable/bg_button_secondary"
+            android:background="@drawable/bg_showcase_search"
             android:gravity="center"
-            android:paddingHorizontal="4dp"
-            android:paddingVertical="8dp"
+            android:paddingHorizontal="3dp"
+            android:paddingVertical="6dp"
             android:text="@string/filter_computadores"
             android:textAllCaps="false"
-            android:textColor="@color/text_black"
-            android:textSize="12sp"
+            android:textColor="@color/product_detail_muted"
+            android:textSize="13sp"
             android:textStyle="bold"
             app:backgroundTint="@null" />
+    </LinearLayout>
 
+    <LinearLayout
+        android:id="@+id/ll_showcase_results"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        app:layout_constraintTop_toBottomOf="@id/ll_filters">
+
+        <TextView
+            android:id="@+id/tv_showcase_count"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/product_detail_muted"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_showcase_sort"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:focusable="true"
+            android:gravity="center"
+            android:minHeight="48dp"
+            android:paddingHorizontal="8dp"
+            android:text="@string/showcase_sort_relevance"
+            android:textColor="@color/product_detail_accent"
+            android:textSize="13sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:fillViewport="true"
-        android:layout_marginTop="12dp"
+        android:clipToPadding="false"
+        android:paddingHorizontal="12dp"
         app:layout_constraintBottom_toTopOf="@id/custom_bottom_nav"
-        app:layout_constraintTop_toBottomOf="@id/ll_filters">
+        app:layout_constraintTop_toBottomOf="@id/ll_showcase_results">
 
-        <GridLayout
-            android:id="@+id/gl_products_container"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:columnCount="2"
-            android:padding="8dp"
-            android:useDefaultMargins="true" />
+            android:orientation="vertical"
+            android:paddingBottom="12dp">
+
+            <GridLayout
+                android:id="@+id/gl_products_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:columnCount="2" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="4dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_showcase_help"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="12dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/showcase_help_title"
+                        android:textColor="@color/product_detail_ink"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="@string/showcase_help_body"
+                        android:textColor="@color/product_detail_muted"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_showcase_help"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:background="@drawable/bg_product_detail_whatsapp"
+                    android:paddingHorizontal="11dp"
+                    android:text="@string/showcase_help_action"
+                    android:textAllCaps="false"
+                    android:textColor="#082B18"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@null"
+                    app:icon="@drawable/_28afd71d9474a014395faca3c7c6edab"
+                    app:iconGravity="textStart"
+                    app:iconPadding="5dp"
+                    app:iconSize="20dp"
+                    app:iconTint="#082B18" />
+            </LinearLayout>
+        </LinearLayout>
     </ScrollView>
+
 
     <!-- Bottom Navigation Bar -->
     <include
         android:id="@+id/custom_bottom_nav"
         layout="@layout/layout_custom_bottom_nav"
         android:layout_width="match_parent"
-        android:layout_height="136dp"
+        android:layout_height="@dimen/bottom_nav_height"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
